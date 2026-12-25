@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雅思环境保护 · 括号图默写</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: #FAFBF9;
+      background-image: radial-gradient(#e5eae4 1px, transparent 1px);
+      background-size: 24px 24px;
+      font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
+      color: #1F2937;
+      user-select: none;
+    }
+
+    /* Infinite Viewport */
+    #viewport {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+      cursor: grab;
+    }
+    #viewport.is-panning {
+      cursor: grabbing;
+    }
+
+    /* Transformed World */
+    #world {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      padding: 120px 140px;
+      display: inline-flex;
+      align-items: center;
+      will-change: transform;
+    }
+
+    /* SVG Connectors Layer inside World */
+    #connectors {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 0;
+    }
+
+    /* Tree Layout (Strictly Left-to-Right Bracket Mind Map) */
+    #tree-container {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .tree-branch {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .tree-children {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+      margin-left: 48px;
+    }
+
+    .tree-branch[data-depth="0"] > .tree-children {
+      gap: 44px;
+      margin-left: 56px;
+    }
+    .tree-branch[data-depth="1"] > .tree-children {
+      gap: 26px;
+      margin-left: 52px;
+    }
+
+    /* Borderless Node Content */
+    .node-box {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      max-width: 310px;
+      min-width: 140px;
+      padding: 4px 6px 6px 6px;
+      user-select: text;
+    }
+
+    .node-box.is-root {
+      max-width: none;
+      min-width: auto;
+      padding: 10px 18px;
+      border-bottom: 3px solid #3B7A67;
+      background: rgba(250, 251, 249, 0.85);
+    }
+
+    .node-box.is-main-branch {
+      min-width: 110px;
+      max-width: 280px;
+      padding-left: 4px;
+    }
+
+    .node-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .node-zh {
+      font-size: 13.5px;
+      line-height: 1.45;
+      font-weight: 600;
+      color: #1F2937;
+      word-break: break-word;
+    }
+    .is-root .node-zh {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #0F172A;
+    }
+    .is-main-branch .node-zh {
+      font-size: 15.5px;
+      font-weight: 700;
+    }
+
+    .node-note {
+      font-size: 11px;
+      color: #64748B;
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    /* Minimal Underline Input */
+    .input-wrap {
+      position: relative;
+      margin-top: 4px;
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .dict-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px solid #CBD5E1;
+      border-radius: 0;
+      padding: 2px 2px 3px 0;
+      font-size: 12.5px;
+      line-height: 1.45;
+      font-family: inherit;
+      color: #0F172A;
+      outline: none;
+      resize: none;
+      overflow: hidden;
+      min-height: 22px;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+    .dict-input::placeholder {
+      color: #94A3B8;
+      font-size: 11.5px;
+    }
+    .dict-input:focus {
+      border-bottom-color: #3B7A67;
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .dict-input.state-correct {
+      border-bottom: 2px solid #16A34A;
+      color: #15803D;
+    }
+    .dict-input.state-partial {
+      border-bottom: 2px solid #D97706;
+      color: #B45309;
+    }
+    .dict-input.state-wrong {
+      border-bottom: 2px solid #DC2626;
+      color: #B91C1C;
+    }
+
+    /* Tiny Peek Eye Button */
+    .peek-btn {
+      flex-shrink: 0;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      color: #94A3B8;
+      padding: 2px;
+      line-height: 1;
+      border-radius: 4px;
+      transition: color 0.15s, background 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .peek-btn:hover {
+      color: #0F172A;
+      background: rgba(15, 23, 42, 0.06);
+    }
+    .peek-btn.is-active {
+      color: #0F766E;
+    }
+
+    /* Inline Check Badge */
+    .status-mark {
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+      padding-bottom: 3px;
+    }
+    .status-mark.ok { color: #16A34A; }
+    .status-mark.warn { color: #D97706; }
+    .status-mark.err { color: #DC2626; }
+
+    /* Revealed Answer (Inline clean text, no boxy card) */
+    .node-answer {
+      margin-top: 3px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: #0F766E;
+      font-weight: 500;
+      user-select: text;
+      word-break: break-word;
+    }
+    .node-answer.is-study {
+      color: #475569;
+      margin-top: 2px;
+    }
+    .node-answer.hidden {
+      display: none;
+    }
+
+    /* Floating Frosted-Glass Toolbar */
+    .floating-bar {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.06);
+      max-width: calc(100vw - 24px);
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+    .floating-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .bar-divider {
+      width: 1px;
+      height: 18px;
+      background: rgba(15, 23, 42, 0.12);
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      white-space: nowrap;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 9999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pill-btn:hover {
+      background: rgba(15, 23, 42, 0.06);
+      color: #0F172A;
+    }
+    .pill-btn.primary {
+      background: #0F766E;
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    .pill-btn.primary:hover {
+      background: #0D9488;
+    }
+    .pill-btn.active-mode {
+      background: #FEF3C7;
+      color: #92400E;
+      border-color: #FDE68A;
+    }
+    .pill-btn.zoom-btn {
+      padding: 4px 8px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle Bottom Hint */
+    .canvas-hint {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      font-size: 11.5px;
+      color: #64748B;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(8px);
+      padding: 4px 12px;
+      border-radius: 9999px;
+      border: 1px solid rgba(15, 23, 42, 0.05);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      padding: 7px 16px;
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      background: #0F172A;
+      color: #FFFFFF;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.16);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(4px);
+    }
+
+    /* Reset Modal */
+    #resetModal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.28);
+      backdrop-filter: blur(3px);
+    }
+    #resetModal.open {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Minimal Floating Translucent Top Toolbar -->
+  <nav class="floating-bar" aria-label="思维导图工具栏">
+    <span class="text-[13px] font-bold text-slate-900 whitespace-nowrap pl-1">
+      雅思环境保护 · 括号图默写
+    </span>
+
+    <div class="bar-divider"></div>
+
+    <span id="progressPill" class="text-[12px] font-medium text-slate-600 whitespace-nowrap tabular-nums">
+      已填 0/0 | 正确率 --%
+    </span>
+
+    <div class="bar-divider"></div>
+
+    <button id="btnMode" class="pill-btn" onclick="toggleMode()" title="切换默写模式 / 背诵模式">
+      背诵模式
+    </button>
+
+    <button class="pill-btn primary" onclick="gradeAll()">
+      一键批改
+    </button>
+
+    <button class="pill-btn" onclick="openResetModal()">
+      清空重做
+    </button>
+
+    <div class="bar-divider"></div>
+
+    <div class="flex items-center gap-0.5">
+      <button class="pill-btn zoom-btn" onclick="zoomBy(-0.15)" title="缩小">−</button>
+      <span id="zoomLabel" class="text-[11.5px] font-medium text-slate-600 w-11 text-center tabular-nums">100%</span>
+      <button class="pill-btn zoom-btn" onclick="zoomBy(0.15)" title="放大">+</button>
+      <button class="pill-btn zoom-btn ml-1" onclick="fitToScreen()" title="居中并适配屏幕">居中</button>
+    </div>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div id="toast"></div>
+
+  <!-- Borderless Infinite Canvas -->
+  <div id="viewport">
+    <div id="world">
+      <svg id="connectors"></svg>
+      <div id="tree-container"></div>
+    </div>
+  </div>
+
+  <!-- Subtle bottom interaction hint -->
+  <div class="canvas-hint">
+    按住空白处拖拽平移 · 滚轮缩放 · 点击 👁 查看单项答案
+  </div>
+
+  <!-- Custom Reset Modal -->
+  <div id="resetModal">
+    <div class="bg-white rounded-2xl p-5 shadow-xl border border-slate-100 max-w-xs w-full mx-4">
+      <div class="text-base font-bold text-slate-900">清空所有默写？</div>
+      <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+        已填写的英文和批改标记将被清空，您可以重新开始默写。
+      </p>
+      <div class="mt-4 flex justify-end gap-2">
+        <button class="pill-btn" onclick="closeResetModal()">取消</button>
+        <button class="pill-btn primary" style="background:#DC2626;" onclick="confirmReset()">确认清空</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Exact Bracket Mind Map Data mirroring the uploaded PDF
+     * Color-coded by main branch:
+     * - 环境问题: Warm Amber/Orange (#D97706)
+     * - 原因: Soft Coral/Red (#DC2626)
+     * - 解决方案: Soft Yellow-Green/Emerald (#CA8A04)
+     */
+    const mindMapData = {
+      id: 'root',
+      zh: '环境保护',
+      isRoot: true,
+      color: '#3B7A67',
+      children: [
+        {
+          id: 'branch-problems',
+          zh: '环境问题',
+          en: 'environmental problems; environmental issues; environmental degradation',
+          color: '#D97706',
+          isMainBranch: true,
+          children: [
+            {
+              id: 'p-land',
+              zh: '陆：森林减少；沙尘暴；能源危机；自然灾害；土地荒漠化；土壤侵蚀；生物多样性的缺失',
+              en: 'deforestation; sand storm; energy crisis; natural disasters; desertification; soil erosion; the loss of biodiversity',
+              children: [
+                {
+                  id: 'p-plastic',
+                  zh: '塑料污染带来的问题',
+                  en: 'plastic waste',
+                  children: [
+                    {
+                      id: 'p-harm',
+                      zh: '对野生动物不利',
+                      en: 'harm wildlife',
+                      children: [
+                        {
+                          id: 'p-mistake',
+                          zh: '误食塑料',
+                          en: 'mistake plastic debris for food',
+                          children: [
+                            {
+                              id: 'p-ingest',
+                              zh: '导致咽下或者缠住',
+                              en: 'lead to ingestion and entanglement',
+                            },
+                            {
+                              id: 'p-injuries',
+                              zh: '导致伤亡或者死亡',
+                              en: 'result in several injuries or deaths',
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              id: 'p-air',
+              zh: '空：空气污染；酸雨；气候变化；全球变暖',
+              en: 'air pollution; acid rain; climate change; global warming',
+            },
+            {
+              id: 'p-water',
+              zh: '水：水资源缺乏；水灾（旱灾）',
+              note: 'note: essential for human survival',
+              en: 'water shortage; flood',
+            },
+          ],
+        },
+        {
+          id: 'branch-causes',
+          zh: '原因',
+          en: null,
+          color: '#DC2626',
+          isMainBranch: true,
+          children: [
+            {
+              id: 'c-pop',
+              zh: '人口增长',
+              en: 'population growth',
+              children: [
+                {
+                  id: 'c-pop-pressure',
+                  zh: '对有限的自然资源造成压力',
+                  en: 'pose pressure on limited natural resources',
+                },
+              ],
+            },
+            {
+              id: 'c-ind',
+              zh: '工业发展',
+              en: 'industrial development',
+              children: [
+                {
+                  id: 'c-ind-fossil',
+                  zh: '化石燃料的燃烧',
+                  en: 'the burning of fossil fuels',
+                },
+              ],
+            },
+            {
+              id: 'c-human',
+              zh: '人类活动',
+              en: 'human activities',
+              children: [
+                {
+                  id: 'c-habitat',
+                  zh: '破坏野生动物栖息地',
+                  en: 'destroy wildlife habitats',
+                  children: [
+                    {
+                      id: 'c-extinction',
+                      zh: '物种灭绝',
+                      en: 'the extinction of different species',
+                    },
+                  ],
+                },
+                {
+                  id: 'c-rainforest',
+                  zh: '砍伐大片雨林',
+                  en: 'cut down enormous areas of rainforest',
+                },
+                {
+                  id: 'c-overconsume',
+                  zh: '过度消耗',
+                  en: 'overconsumption',
+                },
+                {
+                  id: 'c-overfish',
+                  zh: '过度捕捞',
+                  en: 'overfishing',
+                  children: [
+                    {
+                      id: 'c-deplete-fish',
+                      zh: '使鱼群种类枯竭',
+                      en: 'deplete fish populations',
+                    },
+                  ],
+                },
+                {
+                  id: 'c-fossil-ext',
+                  zh: '化石燃料的开采和燃烧',
+                  en: 'the extraction and burning of fossil fuels',
+                  children: [
+                    {
+                      id: 'c-climate-cons',
+                      zh: '导致气候变化，这会带来严重的后果（上升的温度，海平面上升，极端天气）',
+                      en: 'contribute to climate change, which has severe consequences such as rising temperatures, sea level rise and extreme weather events',
+                    },
+                  ],
+                },
+                {
+                  id: 'c-res-dep',
+                  zh: '资源枯竭带来的问题',
+                  en: 'resource depletion',
+                  children: [
+                    {
+                      id: 'c-non-renew',
+                      zh: '导致不可再生能源的枯竭',
+                      en: 'lead to depletion of non-renewable resources such as oil, minerals, and metals',
+                      children: [
+                        {
+                          id: 'c-conflict',
+                          zh: '价格波动、国家关系紧张和冲突',
+                          en: 'price volatility, tensions and conflict between nations over access to resources',
+                        },
+                      ],
+                    },
+                    {
+                      id: 'c-socio',
+                      zh: '社会经济问题可能会出现',
+                      en: 'socioeconomic problems can arise',
+                      children: [
+                        {
+                          id: 'c-scarcity',
+                          zh: '资源短缺影响了生计',
+                          en: 'resource scarcity affects livelihoods of communities that depend on these resources',
+                          children: [
+                            {
+                              id: 'c-poverty',
+                              zh: '导致贫穷，社会动荡和政治不稳定',
+                              en: 'lead to poverty, social unrest and political instability',
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                    {
+                      id: 'c-cope',
+                      zh: '应对资源枯竭',
+                      en: null,
+                      children: [
+                        {
+                          id: 'c-sustain',
+                          zh: '采用可持续的做法，平衡自然资源的使用和保护',
+                          en: 'adopt sustainable practices that balance the use of natural resources and their conservation',
+                          children: [
+                            {
+                              id: 'c-sustain-gov',
+                              zh: '政府：实施政策，鼓励负责任的资源管理',
+                              en: 'implementing policies that encourage responsible resource management',
+                            },
+                            {
+                              id: 'c-sustain-comp',
+                              zh: '公司：推广可再生能源',
+                              en: 'promoting renewable energy sources',
+                            },
+                            {
+                              id: 'c-sustain-ind',
+                              zh: '个人：在生活中做出改变通过支持可持续产品',
+                              en: 'make changes in their own lives by supporting sustainable products',
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                    {
+                      id: 'c-degrade',
+                      zh: '导致环境退化',
+                      en: 'lead to environmental degradation',
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'branch-solutions',
+          zh: '解决方案',
+          en: null,
+          color: '#CA8A04',
+          isMainBranch: true,
+          children: [
+            {
+              id: 's-org',
+              zh: '国际组织',
+              en: 'international organizations',
+              children: [
+                {
+                  id: 's-coop',
+                  zh: '全球合作',
+                  en: 'global cooperation',
+                },
+                {
+                  id: 's-consensus',
+                  zh: '达成共识',
+                  en: 'reach the consensus/agreement',
+                },
+                {
+                  id: 's-standards',
+                  zh: '制定环保国际标准',
+                  en: 'set international standards for environmental protection',
+                },
+              ],
+            },
+            {
+              id: 's-gov',
+              zh: '政府',
+              en: null,
+              children: [
+                {
+                  id: 's-laws',
+                  zh: '制定法律法规',
+                  en: 'enact/make/introduce laws and regulations',
+                },
+                {
+                  id: 's-invest',
+                  zh: '投资可再生能源',
+                  en: 'invest in renewable resources',
+                },
+                {
+                  id: 's-emissions',
+                  zh: '限制工厂污染物排放',
+                  en: 'limit emissions from factories',
+                },
+                {
+                  id: 's-reserves',
+                  zh: '建立自然保护区',
+                  en: 'establish natural reserves',
+                },
+                {
+                  id: 's-taxes',
+                  zh: '对航空公司收环保税',
+                  en: "impose 'green taxes' on airline companies",
+                },
+              ],
+            },
+            {
+              id: 's-person',
+              zh: '个人',
+              en: null,
+              children: [
+                {
+                  id: 's-rubbish',
+                  zh: '分类垃圾/回收垃圾（垃圾的其他表达：garbage; waste）',
+                  en: 'separate rubbish; recycle rubbish',
+                },
+                {
+                  id: 's-packaging',
+                  zh: '避免买过度包装的产品',
+                  en: 'avoid buying over-packaged products',
+                },
+                {
+                  id: 's-transport',
+                  zh: '坐公交而不是开私家车',
+                  en: 'take public transport instead of driving private cars',
+                },
+              ],
+            },
+            {
+              id: 's-summary',
+              zh: '总述：共同协作',
+              en: null,
+              children: [
+                {
+                  id: 's-transition',
+                  zh: '向可持续的未来转变需要合作',
+                  en: 'The transition towards a more sustainable future will require cooperation and collaboration',
+                  children: [
+                    {
+                      id: 's-ensure',
+                      zh: '确保以公平、可持续的方式利用自然资源，并为人类的长期福祉提供支持',
+                      en: 'ensure natural resources are used in a way that is equitable, sustainable, and supports long-term well-being for people',
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    // Eye SVG icon
+    const EYE_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+
+    // Runtime state
+    const answerMap = new Map(); // id -> standard answer string
+    const userInputs = new Map(); // id -> current text
+    const revealedSet = new Set(); // ids individually peeked
+    const edges = []; // { parentId, childId, color }
+    let studyMode = false;
+    let isGraded = false;
+    let lastAccuracy = null;
+
+    // Pan & Zoom state
+    let scale = 1;
+    let translateX = 0;
+    let translateY = 0;
+    let isPanning = false;
+    let panStartX = 0;
+    let panStartY = 0;
+    let rafDrawId = null;
+
+    const viewport = document.getElementById('viewport');
+    const world = document.getElementById('world');
+    const svgLayer = document.getElementById('connectors');
+    const treeContainer = document.getElementById('tree-container');
+
+    /**
+     * Build DOM tree recursively (Left-to-Right horizontal layout)
+     */
+    function buildNodeElement(node, depth, inheritedColor) {
+      const color = node.color || inheritedColor || '#64748B';
+      const hasAnswer = typeof node.en === 'string' && node.en.trim().length > 0;
+      const hasChildren = Array.isArray(node.children) && node.children.length > 0;
+
+      if (hasAnswer) {
+        answerMap.set(node.id, node.en);
+      }
+
+      const branchEl = document.createElement('div');
+      branchEl.className = 'tree-branch';
+      branchEl.dataset.depth = String(depth);
+
+      const boxEl = document.createElement('div');
+      boxEl.className = 'node-box';
+      boxEl.id = `node-${node.id}`;
+      if (node.isRoot) boxEl.classList.add('is-root');
+      if (node.isMainBranch) {
+        boxEl.classList.add('is-main-branch');
+        boxEl.style.borderLeft = `3px solid ${color}`;
+        boxEl.style.paddingLeft = '10px';
+      }
+
+      // Header: Chinese label + optional eye peek icon
+      const headerEl = document.createElement('div');
+      headerEl.className = 'node-header';
+
+      const zhSpan = document.createElement('span');
+      zhSpan.className = 'node-zh';
+      zhSpan.textContent = node.zh;
+      headerEl.appendChild(zhSpan);
+
+      if (hasAnswer) {
+        const peekBtn = document.createElement('button');
+        peekBtn.type = 'button';
+        peekBtn.className = 'peek-btn';
+        peekBtn.id = `peek-${node.id}`;
+        peekBtn.title = '显示/隐藏答案';
+        peekBtn.innerHTML = EYE_SVG;
+        peekBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleSingleAnswer(node.id);
+        });
+        headerEl.appendChild(peekBtn);
+      }
+
+      boxEl.appendChild(headerEl);
+
+      // Optional note
+      if (node.note) {
+        const noteEl = document.createElement('div');
+        noteEl.className = 'node-note';
+        noteEl.textContent = node.note;
+        boxEl.appendChild(noteEl);
+      }
+
+      // Dictation input + inline status mark + answer area
+      if (hasAnswer) {
+        const inputWrap = document.createElement('div');
+        inputWrap.className = 'input-wrap';
+        inputWrap.id = `input-wrap-${node.id}`;
+
+        const textarea = document.createElement('textarea');
+        textarea.className = 'dict-input';
+        textarea.id = `input-${node.id}`;
+        textarea.rows = 1;
+        textarea.placeholder = '默写英文...';
+        textarea.spellcheck = false;
+        textarea.addEventListener('input', () => {
+          autoResize(textarea);
+          userInputs.set(node.id, textarea.value);
+          clearSingleGrade(node.id);
+          updateProgress();
+          scheduleDrawConnectors();
+        });
+        // Prevent panning when dragging inside text input
+        textarea.addEventListener('mousedown', (e) => e.stopPropagation());
+        textarea.addEventListener('wheel', (e) => e.stopPropagation());
+
+        const statusMark = document.createElement('span');
+        statusMark.className = 'status-mark';
+        statusMark.id = `mark-${node.id}`;
+
+        inputWrap.appendChild(textarea);
+        inputWrap.appendChild(statusMark);
+        boxEl.appendChild(inputWrap);
+
+        const ansEl = document.createElement('div');
+        ansEl.className = 'node-answer hidden';
+        ansEl.id = `ans-${node.id}`;
+        ansEl.textContent = node.en;
+        boxEl.appendChild(ansEl);
+      }
+
+      branchEl.appendChild(boxEl);
+
+      // Children container
+      if (hasChildren) {
+        const childrenEl = document.createElement('div');
+        childrenEl.className = 'tree-children';
+        node.children.forEach((child) => {
+          edges.push({
+            parentId: node.id,
+            childId: child.id,
+            color: child.color || color,
+          });
+          childrenEl.appendChild(buildNodeElement(child, depth + 1, child.color || color));
+        });
+        branchEl.appendChild(childrenEl);
+      }
+
+      return branchEl;
+    }
+
+    function autoResize(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.max(22, el.scrollHeight) + 'px';
+    }
+
+    /**
+     * Draw smooth curved Bézier bracket SVG paths between every parent and child
+     */
+    function drawConnectors() {
+      const worldRect = world.getBoundingClientRect();
+      if (worldRect.width === 0 || worldRect.height === 0) return;
+
+      const paths = [];
+      for (const edge of edges) {
+        const parentEl = document.getElementById(`node-${edge.parentId}`);
+        const childEl = document.getElementById(`node-${edge.childId}`);
+        if (!parentEl || !childEl) continue;
+
+        const pRect = parentEl.getBoundingClientRect();
+        const cRect = childEl.getBoundingClientRect();
+
+        // Convert screen coordinates back into unscaled world coordinates
+        const x1 = (pRect.right - worldRect.left) / scale;
+        const y1 = (pRect.top + pRect.height / 2 - worldRect.top) / scale;
+        const x2 = (cRect.left - worldRect.left) / scale;
+        const y2 = (cRect.top + cRect.height / 2 - worldRect.top) / scale;
+
+        const dx = x2 - x1;
+        const cpx1 = x1 + dx * 0.48;
+        const cpx2 = x1 + dx * 0.52;
+
+        const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${cpx1.toFixed(1)} ${y1.toFixed(1)}, ${cpx2.toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+        paths.push(
+          `<path d="${d}" fill="none" stroke="${edge.color}" stroke-width="1.8" stroke-opacity="0.78" stroke-linecap="round" />`
+        );
+      }
+
+      svgLayer.setAttribute('width', Math.ceil(world.offsetWidth));
+      svgLayer.setAttribute('height', Math.ceil(world.offsetHeight));
+      svgLayer.innerHTML = paths.join('');
+    }
+
+    function scheduleDrawConnectors() {
+      if (rafDrawId) cancelAnimationFrame(rafDrawId);
+      rafDrawId = requestAnimationFrame(() => {
+        drawConnectors();
+        rafDrawId = null;
+      });
+    }
+
+    /**
+     * Pan & Zoom Controls
+     */
+    function applyTransform() {
+      world.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+      document.getElementById('zoomLabel').textContent = `${Math.round(scale * 100)}%`;
+    }
+
+    function zoomBy(delta, centerX = window.innerWidth / 2, centerY = window.innerHeight / 2) {
+      const nextScale = Math.min(2.2, Math.max(0.28, scale + delta));
+      const ratio = nextScale / scale;
+      translateX = centerX - (centerX - translateX) * ratio;
+      translateY = centerY - (centerY - translateY) * ratio;
+      scale = nextScale;
+      applyTransform();
+    }
+
+    function fitToScreen() {
+      const vw = viewport.clientWidth;
+      const vh = viewport.clientHeight;
+      const ww = world.offsetWidth;
+      const wh = world.offsetHeight;
+      if (ww === 0 || wh === 0) return;
+
+      const padTop = 76;
+      const padSide = 32;
+      const availW = Math.max(200, vw - padSide * 2);
+      const availH = Math.max(200, vh - padTop - 40);
+
+      scale = Math.min(1, Math.max(0.28, Math.min(availW / ww, availH / wh)));
+      translateX = (vw - ww * scale) / 2;
+      translateY = padTop + (availH - wh * scale) / 2;
+      applyTransform();
+      scheduleDrawConnectors();
+    }
+
+    // Mouse Panning
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      isPanning = true;
+      panStartX = e.clientX - translateX;
+      panStartY = e.clientY - translateY;
+      viewport.classList.add('is-panning');
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isPanning) return;
+      translateX = e.clientX - panStartX;
+      translateY = e.clientY - panStartY;
+      applyTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (isPanning) {
+        isPanning = false;
+        viewport.classList.remove('is-panning');
+      }
+    });
+
+    // Wheel Zoom
+    viewport.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.08 : -0.08;
+        zoomBy(delta, e.clientX, e.clientY);
+      },
+      { passive: false }
+    );
+
+    /**
+     * Smart Grading Normalization
+     * Handles case, extra spaces, trailing punctuation, quotes, and PDF typos.
+     */
+    function normalize(str) {
+      if (!str) return '';
+      return str
+        .toLowerCase()
+        .replace(/['’‘"“”]/g, '')
+        .replace(/\bwidelife\b/g, 'wildlife')
+        .replace(/\bbuming\b/g, 'burning')
+        .replace(/\bsocioceonomic\b/g, 'socioeconomic')
+        .replace(/[.,;!?]+$/g, '')
+        .replace(/\s*([;/,])\s*/g, '$1 ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    /**
+     * Check a user answer against expected (supports slash alternatives & semicolon lists)
+     */
+    function evaluateAnswer(userRaw, expectedRaw) {
+      const uNorm = normalize(userRaw);
+      const eNorm = normalize(expectedRaw);
+      if (!uNorm) return 'empty';
+      if (uNorm === eNorm) return 'correct';
+
+      // Check semicolon-separated order-independent match
+      if (eNorm.includes(';')) {
+        const uParts = uNorm.split(';').map((s) => s.trim()).filter(Boolean);
+        const eParts = eNorm.split(';').map((s) => s.trim()).filter(Boolean);
+        if (uParts.length === eParts.length) {
+          const uSet = new Set(uParts);
+          if (eParts.every((p) => uSet.has(p))) return 'correct';
+        }
+        // Partial match credit
+        const matchCount = uParts.filter((p) => eParts.includes(p)).length;
+        if (matchCount > 0) return 'partial';
+      }
+
+      // Check slash alternatives like "enact/make/introduce laws and regulations"
+      if (eNorm.includes('/')) {
+        const match = eNorm.match(/^(.*?)(\b[a-z]+(?:\/[a-z]+)+\b)(.*)$/);
+        if (match) {
+          const prefix = match[1];
+          const alts = match[2].split('/');
+          const suffix = match[3];
+          for (const alt of alts) {
+            if (normalize(prefix + alt + suffix) === uNorm) return 'correct';
+          }
+        }
+      }
+
+      return 'wrong';
+    }
+
+    function clearSingleGrade(id) {
+      const inp = document.getElementById(`input-${id}`);
+      const mark = document.getElementById(`mark-${id}`);
+      if (inp) inp.classList.remove('state-correct', 'state-partial', 'state-wrong');
+      if (mark) {
+        mark.textContent = '';
+        mark.className = 'status-mark';
+      }
+      isGraded = false;
+      lastAccuracy = null;
+    }
+
+    function toggleSingleAnswer(id) {
+      const ansEl = document.getElementById(`ans-${id}`);
+      const peekBtn = document.getElementById(`peek-${id}`);
+      if (!ansEl) return;
+      const isHidden = ansEl.classList.toggle('hidden');
+      if (isHidden) {
+        revealedSet.delete(id);
+        if (peekBtn) peekBtn.classList.remove('is-active');
+      } else {
+        revealedSet.add(id);
+        if (peekBtn) peekBtn.classList.add('is-active');
+      }
+      scheduleDrawConnectors();
+    }
+
+    /**
+     * Toggle Study Mode / Dictation Mode
+     */
+    function toggleMode() {
+      studyMode = !studyMode;
+      const btn = document.getElementById('btnMode');
+      if (studyMode) {
+        btn.textContent = '默写模式';
+        btn.classList.add('active-mode');
+      } else {
+        btn.textContent = '背诵模式';
+        btn.classList.remove('active-mode');
+      }
+
+      answerMap.forEach((_, id) => {
+        const wrap = document.getElementById(`input-wrap-${id}`);
+        const ansEl = document.getElementById(`ans-${id}`);
+        const peekBtn = document.getElementById(`peek-${id}`);
+        if (!ansEl) return;
+
+        if (studyMode) {
+          if (wrap) wrap.style.display = 'none';
+          if (peekBtn) peekBtn.style.display = 'none';
+          ansEl.classList.remove('hidden');
+          ansEl.classList.add('is-study');
+        } else {
+          if (wrap) wrap.style.display = 'flex';
+          if (peekBtn) peekBtn.style.display = 'inline-flex';
+          ansEl.classList.remove('is-study');
+          if (!revealedSet.has(id) && !isGraded) {
+            ansEl.classList.add('hidden');
+          }
+        }
+      });
+
+      showToast(studyMode ? '已切换至背诵模式，展示全部英文' : '已切换至默写模式');
+      scheduleDrawConnectors();
+    }
+
+    /**
+     * Grade all items & reveal standard answers for non-correct items
+     */
+    function gradeAll() {
+      if (studyMode) toggleMode();
+      isGraded = true;
+      let correct = 0;
+      let total = answerMap.size;
+
+      answerMap.forEach((expected, id) => {
+        const inp = document.getElementById(`input-${id}`);
+        const mark = document.getElementById(`mark-${id}`);
+        const ansEl = document.getElementById(`ans-${id}`);
+        if (!inp || !mark || !ansEl) return;
+
+        inp.classList.remove('state-correct', 'state-partial', 'state-wrong');
+        const res = evaluateAnswer(inp.value, expected);
+
+        if (res === 'correct') {
+          correct++;
+          inp.classList.add('state-correct');
+          mark.textContent = '✓';
+          mark.className = 'status-mark ok';
+        } else if (res === 'partial') {
+          inp.classList.add('state-partial');
+          mark.textContent = '△';
+          mark.className = 'status-mark warn';
+          ansEl.classList.remove('hidden');
+        } else if (res === 'wrong') {
+          inp.classList.add('state-wrong');
+          mark.textContent = '✗';
+          mark.className = 'status-mark err';
+          ansEl.classList.remove('hidden');
+        } else {
+          // empty
+          mark.textContent = '—';
+          mark.className = 'status-mark warn';
+          ansEl.classList.remove('hidden');
+        }
+      });
+
+      lastAccuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
+      updateProgress();
+      showToast(`批改完成：答对 ${correct}/${total}（正确率 ${lastAccuracy}%）`);
+      scheduleDrawConnectors();
+    }
+
+    function updateProgress() {
+      let filled = 0;
+      const total = answerMap.size;
+      answerMap.forEach((_, id) => {
+        const val = (userInputs.get(id) || '').trim();
+        if (val.length > 0) filled++;
+      });
+      const accText = lastAccuracy !== null ? `${lastAccuracy}%` : '--%';
+      document.getElementById('progressPill').textContent = `已填 ${filled}/${total} | 正确率 ${accText}`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function openResetModal() {
+      document.getElementById('resetModal').classList.add('open');
+    }
+    function closeResetModal() {
+      document.getElementById('resetModal').classList.remove('open');
+    }
+    function confirmReset() {
+      userInputs.clear();
+      revealedSet.clear();
+      isGraded = false;
+      lastAccuracy = null;
+      if (studyMode) toggleMode();
+
+      answerMap.forEach((_, id) => {
+        const inp = document.getElementById(`input-${id}`);
+        const mark = document.getElementById(`mark-${id}`);
+        const ansEl = document.getElementById(`ans-${id}`);
+        const peekBtn = document.getElementById(`peek-${id}`);
+        if (inp) {
+          inp.value = '';
+          inp.style.height = 'auto';
+          inp.classList.remove('state-correct', 'state-partial', 'state-wrong');
+        }
+        if (mark) {
+          mark.textContent = '';
+          mark.className = 'status-mark';
+        }
+        if (ansEl) ansEl.classList.add('hidden');
+        if (peekBtn) peekBtn.classList.remove('is-active');
+      });
+
+      updateProgress();
+      closeResetModal();
+      showToast('已清空所有默写内容');
+      scheduleDrawConnectors();
+    }
+
+    /**
+     * Boot
+     */
+    function init() {
+      treeContainer.innerHTML = '';
+      edges.length = 0;
+      answerMap.clear();
+      const rootEl = buildNodeElement(mindMapData, 0, mindMapData.color);
+      treeContainer.appendChild(rootEl);
+
+      updateProgress();
+
+      // Recalculate SVG lines and fit to viewport once layout settles
+      requestAnimationFrame(() => {
+        drawConnectors();
+        fitToScreen();
+      });
+
+      window.addEventListener('resize', scheduleDrawConnectors);
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(scheduleDrawConnectors);
+        ro.observe(treeContainer);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
