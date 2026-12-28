@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>雅思科技话题 · 括号图默写</title>
+  <title>雅思环境保护 · 括号图默写</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -21,11 +21,11 @@
       width: 100vw;
       height: 100vh;
       overflow: hidden;
-      background-color: #F6F7F5;
-      background-image: radial-gradient(#DFE3DD 1px, transparent 1px);
+      background-color: #FAFBF9;
+      background-image: radial-gradient(#e5eae4 1px, transparent 1px);
       background-size: 24px 24px;
       font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
-      color: #1E293B;
+      color: #1F2937;
       user-select: none;
     }
 
@@ -36,7 +36,6 @@
       overflow: hidden;
       position: relative;
       cursor: grab;
-      touch-action: none;
     }
     #viewport.is-panning {
       cursor: grabbing;
@@ -66,7 +65,7 @@
       z-index: 0;
     }
 
-    /* Left-to-Right Bracket Tree Layout */
+    /* Tree Layout (Strictly Left-to-Right Bracket Mind Map) */
     #tree-container {
       position: relative;
       z-index: 1;
@@ -84,16 +83,13 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 16px;
+      gap: 18px;
       margin-left: 48px;
-    }
-    .tree-children.is-collapsed {
-      display: none;
     }
 
     .tree-branch[data-depth="0"] > .tree-children {
       gap: 44px;
-      margin-left: 58px;
+      margin-left: 56px;
     }
     .tree-branch[data-depth="1"] > .tree-children {
       gap: 26px;
@@ -105,7 +101,7 @@
       position: relative;
       display: flex;
       flex-direction: column;
-      max-width: 320px;
+      max-width: 310px;
       min-width: 140px;
       padding: 4px 6px 6px 6px;
       user-select: text;
@@ -114,16 +110,15 @@
     .node-box.is-root {
       max-width: none;
       min-width: auto;
-      padding: 10px 20px;
-      border-bottom: 3px solid #4A6FA5;
-      background: rgba(246, 247, 245, 0.9);
-      border-radius: 8px 8px 0 0;
+      padding: 10px 18px;
+      border-bottom: 3px solid #3B7A67;
+      background: rgba(250, 251, 249, 0.85);
     }
 
     .node-box.is-main-branch {
-      min-width: 120px;
+      min-width: 110px;
       max-width: 280px;
-      padding-left: 10px;
+      padding-left: 4px;
     }
 
     .node-header {
@@ -133,64 +128,29 @@
       gap: 6px;
     }
 
-    .node-zh-wrap {
-      display: inline-flex;
-      align-items: flex-start;
-      gap: 5px;
-      min-width: 0;
-    }
-
     .node-zh {
       font-size: 13.5px;
       line-height: 1.45;
       font-weight: 600;
-      color: #1E293B;
+      color: #1F2937;
       word-break: break-word;
     }
     .is-root .node-zh {
       font-size: 24px;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.04em;
       color: #0F172A;
     }
     .is-main-branch .node-zh {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 700;
     }
 
     .node-note {
-      font-size: 11.5px;
+      font-size: 11px;
       color: #64748B;
       margin-top: 2px;
       line-height: 1.35;
-      font-style: italic;
-    }
-
-    /* Collapse Toggle Button */
-    .collapse-btn {
-      flex-shrink: 0;
-      width: 16px;
-      height: 16px;
-      margin-top: 2px;
-      border-radius: 9999px;
-      border: 1px solid #CBD5E1;
-      background: rgba(255, 255, 255, 0.9);
-      color: #475569;
-      font-size: 10px;
-      line-height: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .collapse-btn:hover {
-      border-color: #64748B;
-      color: #0F172A;
-      background: #FFFFFF;
-    }
-    .is-root .collapse-btn {
-      margin-top: 10px;
     }
 
     /* Minimal Underline Input */
@@ -224,8 +184,8 @@
       font-size: 11.5px;
     }
     .dict-input:focus {
-      border-bottom-color: #4A6FA5;
-      background: rgba(255, 255, 255, 0.72);
+      border-bottom-color: #3B7A67;
+      background: rgba(255, 255, 255, 0.7);
     }
 
     .dict-input.state-correct {
@@ -261,7 +221,7 @@
       background: rgba(15, 23, 42, 0.06);
     }
     .peek-btn.is-active {
-      color: #4A6FA5;
+      color: #0F766E;
     }
 
     /* Inline Check Badge */
@@ -275,12 +235,12 @@
     .status-mark.warn { color: #D97706; }
     .status-mark.err { color: #DC2626; }
 
-    /* Revealed Answer */
+    /* Revealed Answer (Inline clean text, no boxy card) */
     .node-answer {
       margin-top: 3px;
       font-size: 12px;
       line-height: 1.4;
-      color: #3F6A62;
+      color: #0F766E;
       font-weight: 500;
       user-select: text;
       word-break: break-word;
@@ -305,7 +265,7 @@
       gap: 8px;
       padding: 6px 12px;
       border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.84);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.06);
@@ -344,17 +304,17 @@
       color: #0F172A;
     }
     .pill-btn.primary {
-      background: #4A6FA5;
+      background: #0F766E;
       color: #FFFFFF;
       font-weight: 600;
     }
     .pill-btn.primary:hover {
-      background: #3D5E8F;
+      background: #0D9488;
     }
     .pill-btn.active-mode {
-      background: #E8F1EE;
-      color: #2F5C52;
-      border-color: #C7DDD6;
+      background: #FEF3C7;
+      color: #92400E;
+      border-color: #FDE68A;
     }
     .pill-btn.zoom-btn {
       padding: 4px 8px;
@@ -371,16 +331,16 @@
       z-index: 40;
       font-size: 11.5px;
       color: #64748B;
-      background: rgba(255, 255, 255, 0.76);
+      background: rgba(255, 255, 255, 0.72);
       backdrop-filter: blur(8px);
       padding: 4px 12px;
       border-radius: 9999px;
-      border: 1px solid rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(15, 23, 42, 0.05);
       pointer-events: none;
       white-space: nowrap;
     }
 
-    /* Toast Notification */
+    /* Toast */
     #toast {
       position: fixed;
       top: 72px;
@@ -391,7 +351,7 @@
       border-radius: 9999px;
       font-size: 12.5px;
       font-weight: 500;
-      background: #1E293B;
+      background: #0F172A;
       color: #FFFFFF;
       box-shadow: 0 6px 20px rgba(15, 23, 42, 0.16);
       opacity: 0;
@@ -403,7 +363,7 @@
       transform: translateX(-50%) translateY(4px);
     }
 
-    /* Custom Reset Modal */
+    /* Reset Modal */
     #resetModal {
       position: fixed;
       inset: 0;
@@ -421,10 +381,10 @@
 </head>
 <body>
 
-  <!-- Floating Frosted-Glass Top Toolbar -->
+  <!-- Minimal Floating Translucent Top Toolbar -->
   <nav class="floating-bar" aria-label="思维导图工具栏">
     <span class="text-[13px] font-bold text-slate-900 whitespace-nowrap pl-1">
-      雅思科技话题 · 括号图默写
+      雅思环境保护 · 括号图默写
     </span>
 
     <div class="bar-divider"></div>
@@ -444,7 +404,7 @@
     </button>
 
     <button class="pill-btn" onclick="openResetModal()">
-      重置
+      清空重做
     </button>
 
     <div class="bar-divider"></div>
@@ -468,159 +428,77 @@
     </div>
   </div>
 
-  <!-- Subtle Bottom Hint -->
+  <!-- Subtle bottom interaction hint -->
   <div class="canvas-hint">
-    按住空白处拖拽平移 · 滚轮缩放 · 点击 👁 查看单项答案 · 点击 −/+ 折叠分支
+    按住空白处拖拽平移 · 滚轮缩放 · 点击 👁 查看单项答案
   </div>
 
-  <!-- Reset Confirmation Modal -->
+  <!-- Custom Reset Modal -->
   <div id="resetModal">
     <div class="bg-white rounded-2xl p-5 shadow-xl border border-slate-100 max-w-xs w-full mx-4">
-      <div class="text-base font-bold text-slate-900">重置所有默写？</div>
+      <div class="text-base font-bold text-slate-900">清空所有默写？</div>
       <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
         已填写的英文和批改标记将被清空，您可以重新开始默写。
       </p>
       <div class="mt-4 flex justify-end gap-2">
         <button class="pill-btn" onclick="closeResetModal()">取消</button>
-        <button class="pill-btn primary" style="background:#B91C1C;" onclick="confirmReset()">确认重置</button>
+        <button class="pill-btn primary" style="background:#DC2626;" onclick="confirmReset()">确认清空</button>
       </div>
     </div>
   </div>
 
   <script>
     /**
-     * Exact IELTS Technology Bracket Mind Map Data mirroring 科技-英文 .pdf
-     * Morandi / slate-blue-sage palette:
-     * - 电视: Slate Blue (#5B7FA6)
-     * - 网络: Sage Green (#5D8A78)
-     * - 手机: Warm Muted Terracotta (#B97A5C)
-     * - 如何应对: Muted Plum/Teal (#6F6B8E)
+     * Exact Bracket Mind Map Data mirroring the uploaded PDF
+     * Color-coded by main branch:
+     * - 环境问题: Warm Amber/Orange (#D97706)
+     * - 原因: Soft Coral/Red (#DC2626)
+     * - 解决方案: Soft Yellow-Green/Emerald (#CA8A04)
      */
     const mindMapData = {
       id: 'root',
-      zh: '科技',
+      zh: '环境保护',
       isRoot: true,
-      color: '#4A6FA5',
+      color: '#3B7A67',
       children: [
         {
-          id: 'branch-tv',
-          zh: '电视',
-          color: '#5B7FA6',
+          id: 'branch-problems',
+          zh: '环境问题',
+          en: 'environmental problems; environmental issues; environmental degradation',
+          color: '#D97706',
           isMainBranch: true,
           children: [
             {
-              id: 'tv-pros',
-              zh: '优点',
-              en: 'advantages / benefits',
+              id: 'p-land',
+              zh: '陆：森林减少；沙尘暴；能源危机；自然灾害；土地荒漠化；土壤侵蚀；生物多样性的缺失',
+              en: 'deforestation; sand storm; energy crisis; natural disasters; desertification; soil erosion; the loss of biodiversity',
               children: [
                 {
-                  id: 'tv-relax',
-                  zh: '放松的方式；提供娱乐节目',
-                  en: 'a way to wind down; recreational programs',
-                },
-                {
-                  id: 'tv-learn',
-                  zh: '让学习过程更加有趣；提供教育节目',
-                  en: 'make the learning process interesting; provide educational and inspirational programs for sb',
-                },
-              ],
-            },
-            {
-              id: 'tv-cons',
-              zh: '缺点',
-              en: 'disadvantages / drawbacks',
-              children: [
-                {
-                  id: 'tv-waste',
-                  zh: '浪费时间',
-                  en: 'waste time; be a waste of time',
-                },
-                {
-                  id: 'tv-violent',
-                  zh: '接触暴力图片；孩子会模仿屏幕上看到的行为',
-                  en: 'have access to violent images; be exposed to violent images; imitate the behaviors that they see on the screen',
-                },
-                {
-                  id: 'tv-unhealthy',
-                  zh: '不健康：视力；少运动',
-                  en: 'unhealthy; weaken eyesight / be harmful to eyesight; have fewer opportunities to do sports / outdoor activities',
-                },
-              ],
-            },
-          ],
-        },
-        {
-          id: 'branch-internet',
-          zh: '网络',
-          en: 'the Internet',
-          color: '#5D8A78',
-          isMainBranch: true,
-          children: [
-            {
-              id: 'net-pros',
-              zh: '优点',
-              children: [
-                {
-                  id: 'net-service',
-                  zh: '提供服务',
-                  en: 'provide public services',
-                },
-                {
-                  id: 'net-convenient',
-                  zh: '便利',
-                  en: 'convenient; convenience; facilitate',
-                },
-                {
-                  id: 'net-meeting',
-                  zh: '线上会议可以被记录和分享',
-                  en: 'online meeting can be recorded and shared',
+                  id: 'p-plastic',
+                  zh: '塑料污染带来的问题',
+                  en: 'plastic waste',
                   children: [
                     {
-                      id: 'net-review',
-                      zh: '回顾内容',
-                      en: 'is useful for employees who are unable to attend or need to review the content',
-                    },
-                  ],
-                },
-                {
-                  id: 'net-revo',
-                  zh: '革新交流方式',
-                  en: 'revolutionize communication',
-                },
-                {
-                  id: 'net-eff',
-                  zh: '提高工作效率',
-                  en: 'improve work efficiency',
-                },
-                {
-                  id: 'net-touch',
-                  zh: '随时随地联系',
-                  en: 'keep in touch with others anytime and anywhere',
-                },
-                {
-                  id: 'net-save',
-                  zh: '省交通费、住宿费、场地租用费',
-                  en: 'online meeting can save money on travel expenses, accommodation, and venue rental fees',
-                  children: [
-                    {
-                      id: 'net-cost-eff',
-                      zh: '划算',
-                      en: 'be cost-effective; cost-effectiveness',
-                    },
-                    {
-                      id: 'net-startup',
-                      zh: '对小公司或者初创业公司好',
-                      en: 'is beneficial for small businesses and startups that have limited budgets',
-                    },
-                    {
-                      id: 'net-elim',
-                      zh: '减少对交通和住宿的需求',
-                      en: 'eliminate the need for physical transport or accommodation',
+                      id: 'p-harm',
+                      zh: '对野生动物不利',
+                      en: 'harm wildlife',
                       children: [
                         {
-                          id: 'net-other-act',
-                          zh: '参与者可以在同一天参加其他活动',
-                          en: 'thus allowing participants to engage in other activities on the same day',
+                          id: 'p-mistake',
+                          zh: '误食塑料',
+                          en: 'mistake plastic debris for food',
+                          children: [
+                            {
+                              id: 'p-ingest',
+                              zh: '导致咽下或者缠住',
+                              en: 'lead to ingestion and entanglement',
+                            },
+                            {
+                              id: 'p-injuries',
+                              zh: '导致伤亡或者死亡',
+                              en: 'result in several injuries or deaths',
+                            },
+                          ],
                         },
                       ],
                     },
@@ -629,103 +507,169 @@
               ],
             },
             {
-              id: 'net-cons',
-              zh: '缺点',
+              id: 'p-air',
+              zh: '空：空气污染；酸雨；气候变化；全球变暖',
+              en: 'air pollution; acid rain; climate change; global warming',
+            },
+            {
+              id: 'p-water',
+              zh: '水：水资源缺乏；水灾（旱灾）',
+              note: 'note: essential for human survival',
+              en: 'water shortage; flood',
+            },
+          ],
+        },
+        {
+          id: 'branch-causes',
+          zh: '原因',
+          en: null,
+          color: '#DC2626',
+          isMainBranch: true,
+          children: [
+            {
+              id: 'c-pop',
+              zh: '人口增长',
+              en: 'population growth',
               children: [
                 {
-                  id: 'net-crime',
-                  zh: '网络犯罪',
-                  en: 'cyber crimes',
+                  id: 'c-pop-pressure',
+                  zh: '对有限的自然资源造成压力',
+                  en: 'pose pressure on limited natural resources',
                 },
+              ],
+            },
+            {
+              id: 'c-ind',
+              zh: '工业发展',
+              en: 'industrial development',
+              children: [
                 {
-                  id: 'net-privacy',
-                  zh: '失去隐私',
-                  en: "lose privacy; invade people's privacy",
+                  id: 'c-ind-fossil',
+                  zh: '化石燃料的燃烧',
+                  en: 'the burning of fossil fuels',
                 },
+              ],
+            },
+            {
+              id: 'c-human',
+              zh: '人类活动',
+              en: 'human activities',
+              children: [
                 {
-                  id: 'net-multitask',
-                  zh: '“多任务处理”很诱惑人',
-                  en: 'find it tempting to multitask during virtual sessions',
-                },
-                {
-                  id: 'net-distract',
-                  zh: '干扰，分心',
-                  en: 'distract; be a distraction; reduce concentration',
+                  id: 'c-habitat',
+                  zh: '破坏野生动物栖息地',
+                  en: 'destroy wildlife habitats',
                   children: [
                     {
-                      id: 'net-focus',
-                      zh: '降低注意力和专注力',
-                      en: 'leading to reduced focus and attention',
+                      id: 'c-extinction',
+                      zh: '物种灭绝',
+                      en: 'the extinction of different species',
+                    },
+                  ],
+                },
+                {
+                  id: 'c-rainforest',
+                  zh: '砍伐大片雨林',
+                  en: 'cut down enormous areas of rainforest',
+                },
+                {
+                  id: 'c-overconsume',
+                  zh: '过度消耗',
+                  en: 'overconsumption',
+                },
+                {
+                  id: 'c-overfish',
+                  zh: '过度捕捞',
+                  en: 'overfishing',
+                  children: [
+                    {
+                      id: 'c-deplete-fish',
+                      zh: '使鱼群种类枯竭',
+                      en: 'deplete fish populations',
+                    },
+                  ],
+                },
+                {
+                  id: 'c-fossil-ext',
+                  zh: '化石燃料的开采和燃烧',
+                  en: 'the extraction and burning of fossil fuels',
+                  children: [
+                    {
+                      id: 'c-climate-cons',
+                      zh: '导致气候变化，这会带来严重的后果（上升的温度，海平面上升，极端天气）',
+                      en: 'contribute to climate change, which has severe consequences such as rising temperatures, sea level rise and extreme weather events',
+                    },
+                  ],
+                },
+                {
+                  id: 'c-res-dep',
+                  zh: '资源枯竭带来的问题',
+                  en: 'resource depletion',
+                  children: [
+                    {
+                      id: 'c-non-renew',
+                      zh: '导致不可再生能源的枯竭',
+                      en: 'lead to depletion of non-renewable resources such as oil, minerals, and metals',
                       children: [
                         {
-                          id: 'net-retention',
-                          zh: '缺乏对重要信息的保留',
-                          en: 'result in a lack of retention of important information necessary for sth.',
+                          id: 'c-conflict',
+                          zh: '价格波动、国家关系紧张和冲突',
+                          en: 'price volatility, tensions and conflict between nations over access to resources',
                         },
                       ],
                     },
-                  ],
-                },
-                {
-                  id: 'net-physical',
-                  zh: '身体问题',
-                  en: 'physical problems',
-                  children: [
                     {
-                      id: 'net-spine',
-                      zh: '颈椎痛，腰椎痛',
-                      en: 'neck pain; back pain; experience pain in the cervical spine and in the lumbar spine',
+                      id: 'c-socio',
+                      zh: '社会经济问题可能会出现',
+                      en: 'socioeconomic problems can arise',
+                      children: [
+                        {
+                          id: 'c-scarcity',
+                          zh: '资源短缺影响了生计',
+                          en: 'resource scarcity affects livelihoods of communities that depend on these resources',
+                          children: [
+                            {
+                              id: 'c-poverty',
+                              zh: '导致贫穷，社会动荡和政治不稳定',
+                              en: 'lead to poverty, social unrest and political instability',
+                            },
+                          ],
+                        },
+                      ],
                     },
                     {
-                      id: 'net-eyes',
-                      zh: '削弱视力（原因：蓝光/辐射）',
-                      en: 'weaken eyesight; blue-ray / radiation',
+                      id: 'c-cope',
+                      zh: '应对资源枯竭',
+                      en: null,
+                      children: [
+                        {
+                          id: 'c-sustain',
+                          zh: '采用可持续的做法，平衡自然资源的使用和保护',
+                          en: 'adopt sustainable practices that balance the use of natural resources and their conservation',
+                          children: [
+                            {
+                              id: 'c-sustain-gov',
+                              zh: '政府：实施政策，鼓励负责任的资源管理',
+                              en: 'implementing policies that encourage responsible resource management',
+                            },
+                            {
+                              id: 'c-sustain-comp',
+                              zh: '公司：推广可再生能源',
+                              en: 'promoting renewable energy sources',
+                            },
+                            {
+                              id: 'c-sustain-ind',
+                              zh: '个人：在生活中做出改变通过支持可持续产品',
+                              en: 'make changes in their own lives by supporting sustainable products',
+                            },
+                          ],
+                        },
+                      ],
                     },
                     {
-                      id: 'net-obesity',
-                      zh: '肥胖',
-                      en: 'obesity',
-                    },
-                  ],
-                },
-                {
-                  id: 'net-psych',
-                  zh: '心理问题',
-                  en: 'psychological problems',
-                  children: [
-                    {
-                      id: 'net-addict',
-                      zh: '沉迷于虚拟世界；孤僻',
-                      en: 'be addicted to the virtual world; be indulged in the virtual world; become isolated',
-                    },
-                    {
-                      id: 'net-trust',
-                      zh: '难以建立信任',
-                      en: 'the lack of face-to-face communication makes it difficult to build relationships and establish trust',
-                    },
-                  ],
-                },
-                {
-                  id: 'net-interaction',
-                  zh: '缺乏互动',
-                  en: 'the lack of personal interaction and engagement',
-                  children: [
-                    {
-                      id: 'net-nonverbal',
-                      zh: '不能用非语言信号来传递信息（如面部表情和肢体语言）',
-                      en: 'cannot use non-verbal cues, such as facial expressions or body language, to convey information',
-                    },
-                  ],
-                },
-                {
-                  id: 'net-tech-fail',
-                  zh: '技术故障和互联网连接问题会中断会议',
-                  en: 'technical malfunctions and Internet connectivity disrupt meetings',
-                  children: [
-                    {
-                      id: 'net-delay',
-                      zh: '导致延迟和错误传达',
-                      en: 'leading to delays and miscommunication',
+                      id: 'c-degrade',
+                      zh: '导致环境退化',
+                      en: 'lead to environmental degradation',
                     },
                   ],
                 },
@@ -734,116 +678,120 @@
           ],
         },
         {
-          id: 'branch-phone',
-          zh: '手机',
-          color: '#B97A5C',
+          id: 'branch-solutions',
+          zh: '解决方案',
+          en: null,
+          color: '#CA8A04',
           isMainBranch: true,
           children: [
             {
-              id: 'ph-pros',
-              zh: '优点',
+              id: 's-org',
+              zh: '国际组织',
+              en: 'international organizations',
               children: [
                 {
-                  id: 'ph-comm',
-                  zh: '促进沟通',
-                  en: 'promote communication',
+                  id: 's-coop',
+                  zh: '全球合作',
+                  en: 'global cooperation',
                 },
                 {
-                  id: 'ph-info',
-                  zh: '获取信息',
-                  en: 'get / obtain / absorb information; a wide range of information are available',
+                  id: 's-consensus',
+                  zh: '达成共识',
+                  en: 'reach the consensus/agreement',
+                },
+                {
+                  id: 's-standards',
+                  zh: '制定环保国际标准',
+                  en: 'set international standards for environmental protection',
                 },
               ],
             },
             {
-              id: 'ph-cons',
-              zh: '缺点',
+              id: 's-gov',
+              zh: '政府',
+              en: null,
               children: [
                 {
-                  id: 'ph-family',
-                  zh: '有更少的时间陪伴家人',
-                  en: 'have less quality family time',
+                  id: 's-laws',
+                  zh: '制定法律法规',
+                  en: 'enact/make/introduce laws and regulations',
                 },
                 {
-                  id: 'ph-pressure',
-                  zh: '增加工作压力',
-                  en: 'increase work pressure',
+                  id: 's-invest',
+                  zh: '投资可再生能源',
+                  en: 'invest in renewable resources',
+                },
+                {
+                  id: 's-emissions',
+                  zh: '限制工厂污染物排放',
+                  en: 'limit emissions from factories',
+                },
+                {
+                  id: 's-reserves',
+                  zh: '建立自然保护区',
+                  en: 'establish natural reserves',
+                },
+                {
+                  id: 's-taxes',
+                  zh: '对航空公司收环保税',
+                  en: "impose 'green taxes' on airline companies",
+                },
+              ],
+            },
+            {
+              id: 's-person',
+              zh: '个人',
+              en: null,
+              children: [
+                {
+                  id: 's-rubbish',
+                  zh: '分类垃圾/回收垃圾（垃圾的其他表达：garbage; waste）',
+                  en: 'separate rubbish; recycle rubbish',
+                },
+                {
+                  id: 's-packaging',
+                  zh: '避免买过度包装的产品',
+                  en: 'avoid buying over-packaged products',
+                },
+                {
+                  id: 's-transport',
+                  zh: '坐公交而不是开私家车',
+                  en: 'take public transport instead of driving private cars',
+                },
+              ],
+            },
+            {
+              id: 's-summary',
+              zh: '总述：共同协作',
+              en: null,
+              children: [
+                {
+                  id: 's-transition',
+                  zh: '向可持续的未来转变需要合作',
+                  en: 'The transition towards a more sustainable future will require cooperation and collaboration',
                   children: [
                     {
-                      id: 'ph-oncall',
-                      zh: '随时待命：等着电话、邮件、信息',
-                      en: 'they are always on call, always checking their emails, always available to respond to messages',
-                    },
-                    {
-                      id: 'ph-const-press',
-                      zh: '一种随时待命的压力（持续保持连接的压力）',
-                      en: 'a constant pressure to stay connected',
-                    },
-                    {
-                      id: 'ph-culture',
-                      zh: '创造一种持续连接的文化',
-                      en: 'create a culture of constant connectivity',
-                    },
-                    {
-                      id: 'ph-stress',
-                      zh: '压力大',
-                      en: 'be overwhelming and stressful; become overwhelmed and stressed',
-                    },
-                    {
-                      id: 'ph-juggle',
-                      zh: '同时处理多个任务',
-                      en: 'juggle multiple tasks simultaneously',
-                    },
-                    {
-                      id: 'ph-hours',
-                      zh: '工作时间变长',
-                      en: 'longer working hours; outside work hours',
+                      id: 's-ensure',
+                      zh: '确保以公平、可持续的方式利用自然资源，并为人类的长期福祉提供支持',
+                      en: 'ensure natural resources are used in a way that is equitable, sustainable, and supports long-term well-being for people',
                     },
                   ],
                 },
-                {
-                  id: 'ph-physical',
-                  zh: '身体问题（同上）',
-                  note: '同上（见网络→身体问题）',
-                },
-                {
-                  id: 'ph-psych',
-                  zh: '心理问题（同上）',
-                  note: '同上（见网络→心理问题）',
-                },
               ],
-            },
-          ],
-        },
-        {
-          id: 'branch-solution',
-          zh: '如何应对',
-          color: '#6F6B8E',
-          isMainBranch: true,
-          children: [
-            {
-              id: 'sol-balance',
-              zh: '平衡科技使用',
-              en: 'balance the use of technology',
-            },
-            {
-              id: 'sol-prioritize',
-              zh: '优先考虑空闲时间',
-              en: 'prioritize free time',
             },
           ],
         },
       ],
     };
 
+    // Eye SVG icon
     const EYE_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
 
-    const answerMap = new Map();
-    const userInputs = new Map();
-    const revealedSet = new Set();
-    const collapsedSet = new Set();
-    const edges = [];
-
+    // Runtime state
+    const answerMap = new Map(); // id -> standard answer string
+    const userInputs = new Map(); // id -> current text
+    const revealedSet = new Set(); // ids individually peeked
+    const edges = []; // { parentId, childId, color }
     let studyMode = false;
     let isGraded = false;
     let lastAccuracy = null;
@@ -863,7 +811,7 @@
     const treeContainer = document.getElementById('tree-container');
 
     /**
-     * Build Left-to-Right Horizontal Bracket Tree
+     * Build DOM tree recursively (Left-to-Right horizontal layout)
      */
     function buildNodeElement(node, depth, inheritedColor) {
       const color = node.color || inheritedColor || '#64748B';
@@ -885,42 +833,24 @@
       if (node.isMainBranch) {
         boxEl.classList.add('is-main-branch');
         boxEl.style.borderLeft = `3px solid ${color}`;
+        boxEl.style.paddingLeft = '10px';
       }
 
-      // Header row
+      // Header: Chinese label + optional eye peek icon
       const headerEl = document.createElement('div');
       headerEl.className = 'node-header';
-
-      const zhWrap = document.createElement('div');
-      zhWrap.className = 'node-zh-wrap';
 
       const zhSpan = document.createElement('span');
       zhSpan.className = 'node-zh';
       zhSpan.textContent = node.zh;
-      zhWrap.appendChild(zhSpan);
-
-      if (hasChildren) {
-        const collapseBtn = document.createElement('button');
-        collapseBtn.type = 'button';
-        collapseBtn.className = 'collapse-btn';
-        collapseBtn.id = `collapse-${node.id}`;
-        collapseBtn.title = '折叠 / 展开子分支';
-        collapseBtn.textContent = '−';
-        collapseBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          toggleCollapse(node.id);
-        });
-        zhWrap.appendChild(collapseBtn);
-      }
-
-      headerEl.appendChild(zhWrap);
+      headerEl.appendChild(zhSpan);
 
       if (hasAnswer) {
         const peekBtn = document.createElement('button');
         peekBtn.type = 'button';
         peekBtn.className = 'peek-btn';
         peekBtn.id = `peek-${node.id}`;
-        peekBtn.title = '显示 / 隐藏答案';
+        peekBtn.title = '显示/隐藏答案';
         peekBtn.innerHTML = EYE_SVG;
         peekBtn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -931,7 +861,7 @@
 
       boxEl.appendChild(headerEl);
 
-      // Optional Note
+      // Optional note
       if (node.note) {
         const noteEl = document.createElement('div');
         noteEl.className = 'node-note';
@@ -939,7 +869,7 @@
         boxEl.appendChild(noteEl);
       }
 
-      // Input & Answer Area
+      // Dictation input + inline status mark + answer area
       if (hasAnswer) {
         const inputWrap = document.createElement('div');
         inputWrap.className = 'input-wrap';
@@ -958,6 +888,7 @@
           updateProgress();
           scheduleDrawConnectors();
         });
+        // Prevent panning when dragging inside text input
         textarea.addEventListener('mousedown', (e) => e.stopPropagation());
         textarea.addEventListener('wheel', (e) => e.stopPropagation());
 
@@ -982,7 +913,6 @@
       if (hasChildren) {
         const childrenEl = document.createElement('div');
         childrenEl.className = 'tree-children';
-        childrenEl.id = `children-${node.id}`;
         node.children.forEach((child) => {
           edges.push({
             parentId: node.id,
@@ -1002,23 +932,8 @@
       el.style.height = Math.max(22, el.scrollHeight) + 'px';
     }
 
-    function toggleCollapse(id) {
-      const childrenEl = document.getElementById(`children-${id}`);
-      const btn = document.getElementById(`collapse-${id}`);
-      if (!childrenEl || !btn) return;
-      const isNowCollapsed = childrenEl.classList.toggle('is-collapsed');
-      if (isNowCollapsed) {
-        collapsedSet.add(id);
-        btn.textContent = '+';
-      } else {
-        collapsedSet.delete(id);
-        btn.textContent = '−';
-      }
-      scheduleDrawConnectors();
-    }
-
     /**
-     * Draw smooth curved Bézier bracket connectors via SVG
+     * Draw smooth curved Bézier bracket SVG paths between every parent and child
      */
     function drawConnectors() {
       const worldRect = world.getBoundingClientRect();
@@ -1032,9 +947,8 @@
 
         const pRect = parentEl.getBoundingClientRect();
         const cRect = childEl.getBoundingClientRect();
-        // Skip hidden (collapsed) nodes
-        if (pRect.width === 0 || cRect.width === 0) continue;
 
+        // Convert screen coordinates back into unscaled world coordinates
         const x1 = (pRect.right - worldRect.left) / scale;
         const y1 = (pRect.top + pRect.height / 2 - worldRect.top) / scale;
         const x2 = (cRect.left - worldRect.left) / scale;
@@ -1072,7 +986,7 @@
     }
 
     function zoomBy(delta, centerX = window.innerWidth / 2, centerY = window.innerHeight / 2) {
-      const nextScale = Math.min(2.2, Math.max(0.25, scale + delta));
+      const nextScale = Math.min(2.2, Math.max(0.28, scale + delta));
       const ratio = nextScale / scale;
       translateX = centerX - (centerX - translateX) * ratio;
       translateY = centerY - (centerY - translateY) * ratio;
@@ -1092,7 +1006,7 @@
       const availW = Math.max(200, vw - padSide * 2);
       const availH = Math.max(200, vh - padTop - 40);
 
-      scale = Math.min(1, Math.max(0.25, Math.min(availW / ww, availH / wh)));
+      scale = Math.min(1, Math.max(0.28, Math.min(availW / ww, availH / wh)));
       translateX = (vw - ww * scale) / 2;
       translateY = padTop + (availH - wh * scale) / 2;
       applyTransform();
@@ -1135,33 +1049,32 @@
 
     /**
      * Smart Grading Normalization
-     * Handles case, extra spaces, trailing punctuation, quotes, and PDF OCR typos.
+     * Handles case, extra spaces, trailing punctuation, quotes, and PDF typos.
      */
     function normalize(str) {
       if (!str) return '';
       return str
         .toLowerCase()
         .replace(/['’‘"“”]/g, '')
-        .replace(/\bourdoor\b/g, 'outdoor')
-        .replace(/\benue\b/g, 'venue')
-        .replace(/\bcommur\b/g, 'communication')
-        .replace(/\bphychological\b/g, 'psychological')
-        .replace(/\bmulfunctions\b/g, 'malfunctions')
-        .replace(/\blumb\s+ar\b/g, 'lumbar')
-        .replace(/\bssure\b/g, 'work pressure')
+        .replace(/\bwidelife\b/g, 'wildlife')
+        .replace(/\bbuming\b/g, 'burning')
+        .replace(/\bsocioceonomic\b/g, 'socioeconomic')
         .replace(/[.,;!?]+$/g, '')
         .replace(/\s*([;/,])\s*/g, '$1 ')
         .replace(/\s+/g, ' ')
         .trim();
     }
 
+    /**
+     * Check a user answer against expected (supports slash alternatives & semicolon lists)
+     */
     function evaluateAnswer(userRaw, expectedRaw) {
       const uNorm = normalize(userRaw);
       const eNorm = normalize(expectedRaw);
       if (!uNorm) return 'empty';
       if (uNorm === eNorm) return 'correct';
 
-      // Order-independent semicolon list matching
+      // Check semicolon-separated order-independent match
       if (eNorm.includes(';')) {
         const uParts = uNorm.split(';').map((s) => s.trim()).filter(Boolean);
         const eParts = eNorm.split(';').map((s) => s.trim()).filter(Boolean);
@@ -1169,14 +1082,22 @@
           const uSet = new Set(uParts);
           if (eParts.every((p) => uSet.has(p))) return 'correct';
         }
+        // Partial match credit
         const matchCount = uParts.filter((p) => eParts.includes(p)).length;
         if (matchCount > 0) return 'partial';
       }
 
-      // Order-independent slash alternative matching (e.g. "advantages / benefits")
+      // Check slash alternatives like "enact/make/introduce laws and regulations"
       if (eNorm.includes('/')) {
-        const eAlts = eNorm.split('/').map((s) => s.trim()).filter(Boolean);
-        if (eAlts.includes(uNorm)) return 'correct';
+        const match = eNorm.match(/^(.*?)(\b[a-z]+(?:\/[a-z]+)+\b)(.*)$/);
+        if (match) {
+          const prefix = match[1];
+          const alts = match[2].split('/');
+          const suffix = match[3];
+          for (const alt of alts) {
+            if (normalize(prefix + alt + suffix) === uNorm) return 'correct';
+          }
+        }
       }
 
       return 'wrong';
@@ -1209,6 +1130,9 @@
       scheduleDrawConnectors();
     }
 
+    /**
+     * Toggle Study Mode / Dictation Mode
+     */
     function toggleMode() {
       studyMode = !studyMode;
       const btn = document.getElementById('btnMode');
@@ -1245,11 +1169,14 @@
       scheduleDrawConnectors();
     }
 
+    /**
+     * Grade all items & reveal standard answers for non-correct items
+     */
     function gradeAll() {
       if (studyMode) toggleMode();
       isGraded = true;
       let correct = 0;
-      const total = answerMap.size;
+      let total = answerMap.size;
 
       answerMap.forEach((expected, id) => {
         const inp = document.getElementById(`input-${id}`);
@@ -1276,6 +1203,7 @@
           mark.className = 'status-mark err';
           ansEl.classList.remove('hidden');
         } else {
+          // empty
           mark.textContent = '—';
           mark.className = 'status-mark warn';
           ansEl.classList.remove('hidden');
@@ -1340,10 +1268,13 @@
 
       updateProgress();
       closeResetModal();
-      showToast('已重置所有默写内容');
+      showToast('已清空所有默写内容');
       scheduleDrawConnectors();
     }
 
+    /**
+     * Boot
+     */
     function init() {
       treeContainer.innerHTML = '';
       edges.length = 0;
@@ -1353,6 +1284,7 @@
 
       updateProgress();
 
+      // Recalculate SVG lines and fit to viewport once layout settles
       requestAnimationFrame(() => {
         drawConnectors();
         fitToScreen();
