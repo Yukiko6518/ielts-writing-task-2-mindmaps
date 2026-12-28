@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS Writing Task 2 Mindmaps</title>
+  <style>
+    :root {
+      --bg: #f4f3ef;
+      --card: #ffffff;
+      --text: #2f312e;
+      --muted: #6f736d;
+      --accent: #5f6f65;
+      --border: #dfe2dc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 36px 28px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      letter-spacing: 0.2px;
+    }
+
+    p.subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    .links {
+      display: grid;
+      gap: 14px;
+    }
+
+    a.card-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-decoration: none;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      transition: all 0.18s ease;
+    }
+
+    a.card-link:hover {
+      border-color: var(--accent);
+      background-color: #f8f9f7;
+      transform: translateY(-1px);
+    }
+
+    .link-title {
+      font-size: 16px;
+      font-weight: 600;
+      display: block;
+    }
+
+    .link-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+      display: block;
+    }
+
+    .arrow {
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>IELTS Writing Task 2 Mindmaps</h1>
+    <p class="subtitle">点击下方主题进入对应的思维导图页面</p>
+
+    <div class="links">
+      <a class="card-link" href="./environment/">
+        <div>
+          <span class="link-title">Environment</span>
+          <span class="link-desc">环境类写作思维导图与词汇</span>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+
+      <a class="card-link" href="./technology/">
+        <div>
+          <span class="link-title">Technology</span>
+          <span class="link-desc">科技类写作思维导图与词汇</span>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </main>
+</body>
+</html>
