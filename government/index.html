@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雅思政府类思维导图默写</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: #F6F5F3;
+      background-image: radial-gradient(#E0DDD8 1px, transparent 1px);
+      background-size: 24px 24px;
+      font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
+      color: #1F2937;
+      user-select: none;
+    }
+
+    /* Infinite Viewport */
+    #viewport {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+      cursor: grab;
+      touch-action: none;
+    }
+    #viewport.is-panning {
+      cursor: grabbing;
+    }
+
+    /* Transformed World */
+    #world {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      padding: 120px 140px;
+      display: inline-flex;
+      align-items: center;
+      will-change: transform;
+    }
+
+    /* SVG Connectors Layer inside World */
+    #connectors {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 0;
+    }
+
+    /* Left-to-Right Bracket Tree Layout */
+    #tree-container {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .tree-branch {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .tree-children {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+      margin-left: 48px;
+    }
+    .tree-children.is-collapsed {
+      display: none;
+    }
+
+    .tree-branch[data-depth="0"] > .tree-children {
+      gap: 52px;
+      margin-left: 60px;
+    }
+    .tree-branch[data-depth="1"] > .tree-children {
+      gap: 24px;
+      margin-left: 52px;
+    }
+
+    /* Borderless Node Content */
+    .node-box {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      max-width: 310px;
+      min-width: 136px;
+      padding: 4px 6px 6px 6px;
+      user-select: text;
+    }
+
+    .node-box.is-root {
+      max-width: none;
+      min-width: auto;
+      padding: 10px 22px;
+      border-bottom: 3px solid #7C6F94;
+      background: rgba(246, 245, 243, 0.92);
+      border-radius: 8px 8px 0 0;
+    }
+
+    .node-box.is-main-branch {
+      min-width: 118px;
+      max-width: 260px;
+      padding-left: 10px;
+    }
+
+    .node-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .node-zh-wrap {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .node-zh {
+      font-size: 13.5px;
+      line-height: 1.45;
+      font-weight: 600;
+      color: #1F2937;
+      word-break: break-word;
+    }
+    .is-root .node-zh {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #1E1B2E;
+    }
+    .is-main-branch .node-zh {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .node-note {
+      font-size: 11px;
+      color: #6B7280;
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    /* Collapse Toggle Button */
+    .collapse-btn {
+      flex-shrink: 0;
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      border-radius: 9999px;
+      border: 1px solid #CBD5E1;
+      background: rgba(255, 255, 255, 0.92);
+      color: #475569;
+      font-size: 11px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .collapse-btn:hover {
+      border-color: #64748B;
+      color: #0F172A;
+      background: #FFFFFF;
+    }
+    .is-root .collapse-btn {
+      margin-top: 10px;
+    }
+
+    /* Minimal Underline Input */
+    .input-wrap {
+      position: relative;
+      margin-top: 4px;
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .dict-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px solid #CBD5E1;
+      border-radius: 0;
+      padding: 2px 2px 3px 0;
+      font-size: 12.5px;
+      line-height: 1.45;
+      font-family: inherit;
+      color: #111827;
+      outline: none;
+      resize: none;
+      overflow: hidden;
+      min-height: 22px;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+    .dict-input::placeholder {
+      color: #9CA3AF;
+      font-size: 11.5px;
+    }
+    .dict-input:focus {
+      border-bottom-color: #7C6F94;
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .dict-input.state-correct {
+      border-bottom: 2px solid #4D7C66;
+      color: #2F5C48;
+    }
+    .dict-input.state-partial {
+      border-bottom: 2px solid #B7791F;
+      color: #975A16;
+    }
+    .dict-input.state-wrong {
+      border-bottom: 2px solid #B85C6F;
+      color: #9B3B50;
+    }
+
+    /* Tiny Peek Eye Button */
+    .peek-btn {
+      flex-shrink: 0;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      color: #9CA3AF;
+      padding: 2px;
+      line-height: 1;
+      border-radius: 4px;
+      transition: color 0.15s, background 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .peek-btn:hover {
+      color: #1F2937;
+      background: rgba(31, 41, 55, 0.06);
+    }
+    .peek-btn.is-active {
+      color: #7C6F94;
+    }
+
+    /* Inline Check Badge */
+    .status-mark {
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+      padding-bottom: 3px;
+    }
+    .status-mark.ok { color: #4D7C66; }
+    .status-mark.warn { color: #B7791F; }
+    .status-mark.err { color: #B85C6F; }
+
+    /* Revealed Answer */
+    .node-answer {
+      margin-top: 3px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: #4D7C66;
+      font-weight: 500;
+      user-select: text;
+      word-break: break-word;
+    }
+    .node-answer.is-study {
+      color: #4B5563;
+      margin-top: 2px;
+    }
+    .node-answer.hidden {
+      display: none;
+    }
+
+    /* Floating Frosted-Glass Toolbar */
+    .floating-bar {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 4px 20px rgba(30, 27, 46, 0.08), 0 0 0 1px rgba(30, 27, 46, 0.06);
+      max-width: calc(100vw - 24px);
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+    .floating-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .bar-divider {
+      width: 1px;
+      height: 18px;
+      background: rgba(31, 41, 55, 0.12);
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      white-space: nowrap;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 9999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #374151;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pill-btn:hover {
+      background: rgba(31, 41, 55, 0.06);
+      color: #111827;
+    }
+    .pill-btn.primary {
+      background: #7C6F94;
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    .pill-btn.primary:hover {
+      background: #6B5E82;
+    }
+    .pill-btn.active-mode {
+      background: #E9F0EC;
+      color: #3B6251;
+      border-color: #C9D8D0;
+    }
+    .pill-btn.zoom-btn {
+      padding: 4px 8px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle Bottom Hint */
+    .canvas-hint {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      font-size: 11.5px;
+      color: #6B7280;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(8px);
+      padding: 4px 12px;
+      border-radius: 9999px;
+      border: 1px solid rgba(31, 41, 55, 0.06);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      padding: 7px 16px;
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      background: #2D2A3E;
+      color: #FFFFFF;
+      box-shadow: 0 6px 20px rgba(30, 27, 46, 0.16);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(4px);
+    }
+
+    /* Custom Reset Modal */
+    #resetModal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(30, 27, 46, 0.28);
+      backdrop-filter: blur(3px);
+    }
+    #resetModal.open {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Frosted-Glass Top Toolbar -->
+  <nav class="floating-bar" aria-label="思维导图工具栏">
+    <span class="text-[13px] font-bold text-slate-900 whitespace-nowrap pl-1">
+      雅思政府类思维导图默写
+    </span>
+
+    <div class="bar-divider"></div>
+
+    <span id="progressPill" class="text-[12px] font-medium text-slate-600 whitespace-nowrap tabular-nums">
+      已填 0/0 | 正确率 --%
+    </span>
+
+    <div class="bar-divider"></div>
+
+    <button id="btnMode" class="pill-btn" onclick="toggleMode()" title="切换默写模式 / 背诵模式">
+      背诵模式
+    </button>
+
+    <button class="pill-btn primary" onclick="gradeAll()">
+      一键批改
+    </button>
+
+    <button class="pill-btn" onclick="openResetModal()">
+      重置
+    </button>
+
+    <div class="bar-divider"></div>
+
+    <div class="flex items-center gap-0.5">
+      <button class="pill-btn zoom-btn" onclick="zoomBy(-0.15)" title="缩小">−</button>
+      <span id="zoomLabel" class="text-[11.5px] font-medium text-slate-600 w-11 text-center tabular-nums">100%</span>
+      <button class="pill-btn zoom-btn" onclick="zoomBy(0.15)" title="放大">+</button>
+      <button class="pill-btn zoom-btn ml-1" onclick="fitToScreen()" title="居中并适配屏幕">居中</button>
+    </div>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div id="toast"></div>
+
+  <!-- Borderless Infinite Canvas -->
+  <div id="viewport">
+    <div id="world">
+      <svg id="connectors"></svg>
+      <div id="tree-container"></div>
+    </div>
+  </div>
+
+  <!-- Subtle Bottom Hint -->
+  <div class="canvas-hint">
+    按住空白处拖拽平移 · 滚轮缩放 · 点击 👁 查看单项答案 · 点击 −/+ 折叠分支
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal">
+    <div class="bg-white rounded-2xl p-5 shadow-xl border border-slate-100 max-w-xs w-full mx-4">
+      <div class="text-base font-bold text-slate-900">重置所有默写？</div>
+      <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+        已填写的英文和批改标记将被清空，您可以重新开始默写。
+      </p>
+      <div class="mt-4 flex justify-end gap-2">
+        <button class="pill-btn" onclick="closeResetModal()">取消</button>
+        <button class="pill-btn primary" style="background:#B85C6F;" onclick="confirmReset()">确认重置</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Exact IELTS Government Bracket Mind Map Data mirroring 政府-英文.pdf
+     * Morandi low-saturation palette:
+     * - 政府 (Root): Mist Purple (#7C6F94)
+     * - 政府职能: Dusty Rose / Berry Purple (#A65E7E)
+     * - 优越性: Mist Blue / Slate Purple (#6B7FA6)
+     */
+    const mindMapData = {
+      id: 'root',
+      zh: '政府',
+      isRoot: true,
+      color: '#7C6F94',
+      children: [
+        {
+          id: 'branch-functions',
+          zh: '政府职能',
+          color: '#A65E7E',
+          isMainBranch: true,
+          children: [
+            {
+              id: 'f-law',
+              zh: '立法',
+              en: 'make/enact/introduce laws and regulations',
+            },
+            {
+              id: 'f-tax',
+              zh: '收税',
+              en: 'impose taxes on',
+            },
+            {
+              id: 'f-jobs',
+              zh: '创造就业',
+              en: 'create jobs',
+            },
+            {
+              id: 'f-armed',
+              zh: '控制军队和警察',
+              en: 'take control of armed forces and police forces',
+            },
+            {
+              id: 'f-infra',
+              zh: '提升基础设施建设',
+              en: 'improve infrastructure',
+            },
+            {
+              id: 'f-security',
+              zh: '保卫国家安全、维护社会稳定',
+              children: [
+                {
+                  id: 'f-nat-sec',
+                  zh: '[国家安全]',
+                  en: 'ensure national security',
+                },
+                {
+                  id: 'f-soc-stab',
+                  zh: '[社会稳定]',
+                  en: 'maintain social stability/steadiness',
+                },
+              ],
+            },
+            {
+              id: 'f-public',
+              zh: '提供公共服务',
+              en: 'provide public services',
+              children: [
+                {
+                  id: 'f-healthcare',
+                  zh: '医疗',
+                  en: 'healthcare',
+                },
+                {
+                  id: 'f-education',
+                  zh: '教育',
+                  en: 'higher education',
+                },
+                {
+                  id: 'f-salaries',
+                  zh: '支付公共部门工作人员的工资',
+                  en: 'pay the salaries of public sector workers',
+                },
+              ],
+            },
+            {
+              id: 'f-welfare',
+              zh: '提升社会福利体系',
+              en: 'improve social welfare system',
+              children: [
+                {
+                  id: 'f-help-group',
+                  zh: '帮助穷人，失业者',
+                  children: [
+                    {
+                      id: 'f-help-poor',
+                      zh: '[帮助穷人]',
+                      en: 'help the poor/help people living in poverty',
+                    },
+                    {
+                      id: 'f-jobless',
+                      zh: '[失业者]',
+                      en: 'the jobless/people who are unemployed',
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              id: 'f-regulate',
+              zh: '监管公司的活动',
+              en: 'regulate the activities of companies/firms/enterprises',
+              children: [
+                {
+                  id: 'f-censor',
+                  zh: '审查制度 / 分级制度 / 年龄限制',
+                  en: 'censorship / a rating system / age limit',
+                  children: [
+                    {
+                      id: 'f-avoid-violence',
+                      zh: '避免孩子接触暴力和色情',
+                      en: 'avoid having access to violence and pornography',
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'branch-advantages',
+          zh: '优越性',
+          color: '#6B7FA6',
+          isMainBranch: true,
+          children: [
+            {
+              id: 'a-pool',
+              zh: '集中力量干大事（能够集中资源并支配资源）',
+              en: 'be able to pool and dominate resources',
+            },
+            {
+              id: 'a-fund',
+              zh: '有钱（资金）',
+              en: 'fund',
+              children: [
+                {
+                  id: 'a-tax-people',
+                  zh: '税收取之于民（通过向劳动人民征税来筹集资金）',
+                  en: 'raise money by taxing working people',
+                },
+              ],
+            },
+            {
+              id: 'a-right',
+              zh: '有权（制定法律法规）',
+              en: 'have the right to do sth',
+            },
+          ],
+        },
+      ],
+    };
+
+    const EYE_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+
+    const answerMap = new Map();
+    const userInputs = new Map();
+    const revealedSet = new Set();
+    const collapsedSet = new Set();
+    const edges = [];
+
+    let studyMode = false;
+    let isGraded = false;
+    let lastAccuracy = null;
+
+    // Pan & Zoom state
+    let scale = 1;
+    let translateX = 0;
+    let translateY = 0;
+    let isPanning = false;
+    let panStartX = 0;
+    let panStartY = 0;
+    let rafDrawId = null;
+
+    const viewport = document.getElementById('viewport');
+    const world = document.getElementById('world');
+    const svgLayer = document.getElementById('connectors');
+    const treeContainer = document.getElementById('tree-container');
+
+    /**
+     * Build Left-to-Right Horizontal Bracket Tree recursively
+     */
+    function buildNodeElement(node, depth, inheritedColor) {
+      const color = node.color || inheritedColor || '#6B7280';
+      const hasAnswer = typeof node.en === 'string' && node.en.trim().length > 0;
+      const hasChildren = Array.isArray(node.children) && node.children.length > 0;
+
+      if (hasAnswer) {
+        answerMap.set(node.id, node.en);
+      }
+
+      const branchEl = document.createElement('div');
+      branchEl.className = 'tree-branch';
+      branchEl.dataset.depth = String(depth);
+
+      const boxEl = document.createElement('div');
+      boxEl.className = 'node-box';
+      boxEl.id = `node-${node.id}`;
+      if (node.isRoot) boxEl.classList.add('is-root');
+      if (node.isMainBranch) {
+        boxEl.classList.add('is-main-branch');
+        boxEl.style.borderLeft = `3px solid ${color}`;
+      }
+
+      // Header row
+      const headerEl = document.createElement('div');
+      headerEl.className = 'node-header';
+
+      const zhWrap = document.createElement('div');
+      zhWrap.className = 'node-zh-wrap';
+
+      const zhSpan = document.createElement('span');
+      zhSpan.className = 'node-zh';
+      zhSpan.textContent = node.zh;
+      zhWrap.appendChild(zhSpan);
+
+      if (hasChildren) {
+        const collapseBtn = document.createElement('button');
+        collapseBtn.type = 'button';
+        collapseBtn.className = 'collapse-btn';
+        collapseBtn.id = `collapse-${node.id}`;
+        collapseBtn.title = '折叠 / 展开子分支';
+        collapseBtn.textContent = '−';
+        collapseBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleCollapse(node.id);
+        });
+        zhWrap.appendChild(collapseBtn);
+      }
+
+      headerEl.appendChild(zhWrap);
+
+      if (hasAnswer) {
+        const peekBtn = document.createElement('button');
+        peekBtn.type = 'button';
+        peekBtn.className = 'peek-btn';
+        peekBtn.id = `peek-${node.id}`;
+        peekBtn.title = '显示 / 隐藏答案';
+        peekBtn.innerHTML = EYE_SVG;
+        peekBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleSingleAnswer(node.id);
+        });
+        headerEl.appendChild(peekBtn);
+      }
+
+      boxEl.appendChild(headerEl);
+
+      // Dictation Input & Answer Area
+      if (hasAnswer) {
+        const inputWrap = document.createElement('div');
+        inputWrap.className = 'input-wrap';
+        inputWrap.id = `input-wrap-${node.id}`;
+
+        const textarea = document.createElement('textarea');
+        textarea.className = 'dict-input';
+        textarea.id = `input-${node.id}`;
+        textarea.rows = 1;
+        textarea.placeholder = '默写英文...';
+        textarea.spellcheck = false;
+        textarea.addEventListener('input', () => {
+          autoResize(textarea);
+          userInputs.set(node.id, textarea.value);
+          clearSingleGrade(node.id);
+          updateProgress();
+          scheduleDrawConnectors();
+        });
+        textarea.addEventListener('mousedown', (e) => e.stopPropagation());
+        textarea.addEventListener('wheel', (e) => e.stopPropagation());
+
+        const statusMark = document.createElement('span');
+        statusMark.className = 'status-mark';
+        statusMark.id = `mark-${node.id}`;
+
+        inputWrap.appendChild(textarea);
+        inputWrap.appendChild(statusMark);
+        boxEl.appendChild(inputWrap);
+
+        const ansEl = document.createElement('div');
+        ansEl.className = 'node-answer hidden';
+        ansEl.id = `ans-${node.id}`;
+        ansEl.textContent = node.en;
+        boxEl.appendChild(ansEl);
+      }
+
+      branchEl.appendChild(boxEl);
+
+      // Children container
+      if (hasChildren) {
+        const childrenEl = document.createElement('div');
+        childrenEl.className = 'tree-children';
+        childrenEl.id = `children-${node.id}`;
+        node.children.forEach((child) => {
+          edges.push({
+            parentId: node.id,
+            childId: child.id,
+            color: child.color || color,
+          });
+          childrenEl.appendChild(buildNodeElement(child, depth + 1, child.color || color));
+        });
+        branchEl.appendChild(childrenEl);
+      }
+
+      return branchEl;
+    }
+
+    function autoResize(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.max(22, el.scrollHeight) + 'px';
+    }
+
+    function toggleCollapse(id) {
+      const childrenEl = document.getElementById(`children-${id}`);
+      const btn = document.getElementById(`collapse-${id}`);
+      if (!childrenEl || !btn) return;
+      const isNowCollapsed = childrenEl.classList.toggle('is-collapsed');
+      if (isNowCollapsed) {
+        collapsedSet.add(id);
+        btn.textContent = '+';
+      } else {
+        collapsedSet.delete(id);
+        btn.textContent = '−';
+      }
+      scheduleDrawConnectors();
+    }
+
+    /**
+     * Draw smooth curved Bézier bracket connectors via SVG
+     */
+    function drawConnectors() {
+      const worldRect = world.getBoundingClientRect();
+      if (worldRect.width === 0 || worldRect.height === 0) return;
+
+      const paths = [];
+      for (const edge of edges) {
+        const parentEl = document.getElementById(`node-${edge.parentId}`);
+        const childEl = document.getElementById(`node-${edge.childId}`);
+        if (!parentEl || !childEl) continue;
+
+        const pRect = parentEl.getBoundingClientRect();
+        const cRect = childEl.getBoundingClientRect();
+        // Skip hidden (collapsed) nodes
+        if (pRect.width === 0 || cRect.width === 0) continue;
+
+        const x1 = (pRect.right - worldRect.left) / scale;
+        const y1 = (pRect.top + pRect.height / 2 - worldRect.top) / scale;
+        const x2 = (cRect.left - worldRect.left) / scale;
+        const y2 = (cRect.top + cRect.height / 2 - worldRect.top) / scale;
+
+        const dx = x2 - x1;
+        const cpx1 = x1 + dx * 0.48;
+        const cpx2 = x1 + dx * 0.52;
+
+        const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${cpx1.toFixed(1)} ${y1.toFixed(1)}, ${cpx2.toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+        paths.push(
+          `<path d="${d}" fill="none" stroke="${edge.color}" stroke-width="1.8" stroke-opacity="0.78" stroke-linecap="round" />`
+        );
+      }
+
+      svgLayer.setAttribute('width', Math.ceil(world.offsetWidth));
+      svgLayer.setAttribute('height', Math.ceil(world.offsetHeight));
+      svgLayer.innerHTML = paths.join('');
+    }
+
+    function scheduleDrawConnectors() {
+      if (rafDrawId) cancelAnimationFrame(rafDrawId);
+      rafDrawId = requestAnimationFrame(() => {
+        drawConnectors();
+        rafDrawId = null;
+      });
+    }
+
+    /**
+     * Pan & Zoom Controls
+     */
+    function applyTransform() {
+      world.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+      document.getElementById('zoomLabel').textContent = `${Math.round(scale * 100)}%`;
+    }
+
+    function zoomBy(delta, centerX = window.innerWidth / 2, centerY = window.innerHeight / 2) {
+      const nextScale = Math.min(2.2, Math.max(0.28, scale + delta));
+      const ratio = nextScale / scale;
+      translateX = centerX - (centerX - translateX) * ratio;
+      translateY = centerY - (centerY - translateY) * ratio;
+      scale = nextScale;
+      applyTransform();
+    }
+
+    function fitToScreen() {
+      const vw = viewport.clientWidth;
+      const vh = viewport.clientHeight;
+      const ww = world.offsetWidth;
+      const wh = world.offsetHeight;
+      if (ww === 0 || wh === 0) return;
+
+      const padTop = 76;
+      const padSide = 32;
+      const availW = Math.max(200, vw - padSide * 2);
+      const availH = Math.max(200, vh - padTop - 40);
+
+      scale = Math.min(1, Math.max(0.28, Math.min(availW / ww, availH / wh)));
+      translateX = (vw - ww * scale) / 2;
+      translateY = padTop + (availH - wh * scale) / 2;
+      applyTransform();
+      scheduleDrawConnectors();
+    }
+
+    // Mouse Panning
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      isPanning = true;
+      panStartX = e.clientX - translateX;
+      panStartY = e.clientY - translateY;
+      viewport.classList.add('is-panning');
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isPanning) return;
+      translateX = e.clientX - panStartX;
+      translateY = e.clientY - panStartY;
+      applyTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (isPanning) {
+        isPanning = false;
+        viewport.classList.remove('is-panning');
+      }
+    });
+
+    // Wheel Zoom
+    viewport.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.08 : -0.08;
+        zoomBy(delta, e.clientX, e.clientY);
+      },
+      { passive: false }
+    );
+
+    /**
+     * Smart Grading Normalization
+     * Handles case, extra spaces, trailing punctuation, quotes, and PDF typos
+     * (cencorship -> censorship, voilence -> violence).
+     */
+    function normalize(str) {
+      if (!str) return '';
+      return str
+        .toLowerCase()
+        .replace(/['’‘"“”]/g, '')
+        .replace(/\bcencorship\b/g, 'censorship')
+        .replace(/\bvoilence\b/g, 'violence')
+        .replace(/[.,;!?]+$/g, '')
+        .replace(/\s*([;/,])\s*/g, '$1 ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    /**
+     * Check user answer against expected answer with slash (/) alternative tolerance
+     */
+    function evaluateAnswer(userRaw, expectedRaw) {
+      const uNorm = normalize(userRaw);
+      const eNorm = normalize(expectedRaw);
+      if (!uNorm) return 'empty';
+      if (uNorm === eNorm) return 'correct';
+
+      // Direct slash-separated whole-phrase alternatives (e.g. "help the poor/help people living in poverty")
+      if (eNorm.includes('/')) {
+        const eAlts = eNorm.split('/').map((s) => s.trim()).filter(Boolean);
+        if (eAlts.includes(uNorm)) return 'correct';
+
+        // Word-group slash alternatives (e.g. "make/enact/introduce laws and regulations")
+        const match = eNorm.match(/^(.*?)(\b[a-z]+(?:\/[a-z]+)+\b)(.*)$/);
+        if (match) {
+          const prefix = match[1];
+          const alts = match[2].split('/');
+          const suffix = match[3];
+          for (const alt of alts) {
+            if (normalize(prefix + alt + suffix) === uNorm) return 'correct';
+          }
+        }
+      }
+
+      // Order-independent slash multi-part check (partial credit if user writes part of "a / b / c")
+      if (eNorm.includes(' / ')) {
+        const uParts = uNorm.split('/').map((s) => s.trim()).filter(Boolean);
+        const eParts = eNorm.split('/').map((s) => s.trim()).filter(Boolean);
+        if (uParts.length === eParts.length) {
+          const uSet = new Set(uParts);
+          if (eParts.every((p) => uSet.has(p))) return 'correct';
+        }
+        const matchCount = uParts.filter((p) => eParts.includes(p)).length;
+        if (matchCount > 0) return 'partial';
+      }
+
+      return 'wrong';
+    }
+
+    function clearSingleGrade(id) {
+      const inp = document.getElementById(`input-${id}`);
+      const mark = document.getElementById(`mark-${id}`);
+      if (inp) inp.classList.remove('state-correct', 'state-partial', 'state-wrong');
+      if (mark) {
+        mark.textContent = '';
+        mark.className = 'status-mark';
+      }
+      isGraded = false;
+      lastAccuracy = null;
+    }
+
+    function toggleSingleAnswer(id) {
+      const ansEl = document.getElementById(`ans-${id}`);
+      const peekBtn = document.getElementById(`peek-${id}`);
+      if (!ansEl) return;
+      const isHidden = ansEl.classList.toggle('hidden');
+      if (isHidden) {
+        revealedSet.delete(id);
+        if (peekBtn) peekBtn.classList.remove('is-active');
+      } else {
+        revealedSet.add(id);
+        if (peekBtn) peekBtn.classList.add('is-active');
+      }
+      scheduleDrawConnectors();
+    }
+
+    function toggleMode() {
+      studyMode = !studyMode;
+      const btn = document.getElementById('btnMode');
+      if (studyMode) {
+        btn.textContent = '默写模式';
+        btn.classList.add('active-mode');
+      } else {
+        btn.textContent = '背诵模式';
+        btn.classList.remove('active-mode');
+      }
+
+      answerMap.forEach((_, id) => {
+        const wrap = document.getElementById(`input-wrap-${id}`);
+        const ansEl = document.getElementById(`ans-${id}`);
+        const peekBtn = document.getElementById(`peek-${id}`);
+        if (!ansEl) return;
+
+        if (studyMode) {
+          if (wrap) wrap.style.display = 'none';
+          if (peekBtn) peekBtn.style.display = 'none';
+          ansEl.classList.remove('hidden');
+          ansEl.classList.add('is-study');
+        } else {
+          if (wrap) wrap.style.display = 'flex';
+          if (peekBtn) peekBtn.style.display = 'inline-flex';
+          ansEl.classList.remove('is-study');
+          if (!revealedSet.has(id) && !isGraded) {
+            ansEl.classList.add('hidden');
+          }
+        }
+      });
+
+      showToast(studyMode ? '已切换至背诵模式，展示全部英文' : '已切换至默写模式');
+      scheduleDrawConnectors();
+    }
+
+    function gradeAll() {
+      if (studyMode) toggleMode();
+      isGraded = true;
+      let correct = 0;
+      const total = answerMap.size;
+
+      answerMap.forEach((expected, id) => {
+        const inp = document.getElementById(`input-${id}`);
+        const mark = document.getElementById(`mark-${id}`);
+        const ansEl = document.getElementById(`ans-${id}`);
+        if (!inp || !mark || !ansEl) return;
+
+        inp.classList.remove('state-correct', 'state-partial', 'state-wrong');
+        const res = evaluateAnswer(inp.value, expected);
+
+        if (res === 'correct') {
+          correct++;
+          inp.classList.add('state-correct');
+          mark.textContent = '✓';
+          mark.className = 'status-mark ok';
+        } else if (res === 'partial') {
+          inp.classList.add('state-partial');
+          mark.textContent = '△';
+          mark.className = 'status-mark warn';
+          ansEl.classList.remove('hidden');
+        } else if (res === 'wrong') {
+          inp.classList.add('state-wrong');
+          mark.textContent = '✗';
+          mark.className = 'status-mark err';
+          ansEl.classList.remove('hidden');
+        } else {
+          mark.textContent = '—';
+          mark.className = 'status-mark warn';
+          ansEl.classList.remove('hidden');
+        }
+      });
+
+      lastAccuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
+      updateProgress();
+      showToast(`批改完成：答对 ${correct}/${total}（正确率 ${lastAccuracy}%）`);
+      scheduleDrawConnectors();
+    }
+
+    function updateProgress() {
+      let filled = 0;
+      const total = answerMap.size;
+      answerMap.forEach((_, id) => {
+        const val = (userInputs.get(id) || '').trim();
+        if (val.length > 0) filled++;
+      });
+      const accText = lastAccuracy !== null ? `${lastAccuracy}%` : '--%';
+      document.getElementById('progressPill').textContent = `已填 ${filled}/${total} | 正确率 ${accText}`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function openResetModal() {
+      document.getElementById('resetModal').classList.add('open');
+    }
+    function closeResetModal() {
+      document.getElementById('resetModal').classList.remove('open');
+    }
+    function confirmReset() {
+      userInputs.clear();
+      revealedSet.clear();
+      isGraded = false;
+      lastAccuracy = null;
+      if (studyMode) toggleMode();
+
+      answerMap.forEach((_, id) => {
+        const inp = document.getElementById(`input-${id}`);
+        const mark = document.getElementById(`mark-${id}`);
+        const ansEl = document.getElementById(`ans-${id}`);
+        const peekBtn = document.getElementById(`peek-${id}`);
+        if (inp) {
+          inp.value = '';
+          inp.style.height = 'auto';
+          inp.classList.remove('state-correct', 'state-partial', 'state-wrong');
+        }
+        if (mark) {
+          mark.textContent = '';
+          mark.className = 'status-mark';
+        }
+        if (ansEl) ansEl.classList.add('hidden');
+        if (peekBtn) peekBtn.classList.remove('is-active');
+      });
+
+      updateProgress();
+      closeResetModal();
+      showToast('已重置所有默写内容');
+      scheduleDrawConnectors();
+    }
+
+    function init() {
+      treeContainer.innerHTML = '';
+      edges.length = 0;
+      answerMap.clear();
+      const rootEl = buildNodeElement(mindMapData, 0, mindMapData.color);
+      treeContainer.appendChild(rootEl);
+
+      updateProgress();
+
+      requestAnimationFrame(() => {
+        drawConnectors();
+        fitToScreen();
+      });
+
+      window.addEventListener('resize', scheduleDrawConnectors);
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(scheduleDrawConnectors);
+        ro.observe(treeContainer);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
